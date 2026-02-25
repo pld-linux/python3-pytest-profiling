@@ -4,27 +4,26 @@
 
 Summary:	Profiling plugin for pytest
 Summary(pl.UTF-8):	Wtyczka profilująca dla pytesta
-Name:		python-pytest-profiling
-Version:	1.7.0
-Release:	0.1
+Name:		python3-pytest-profiling
+Version:	1.8.1
+Release:	1
 License:	MIT
 Group:		Libraries/Python
 #Source0Download: https://pypi.org/simple/pytest-profiling/
 Source0:	https://files.pythonhosted.org/packages/source/p/pytest-profiling/pytest-profiling-%{version}.tar.gz
-# Source0-md5:	30750522b506ab5e2d9487e6a273d105
+# Source0-md5:	c995e28f9ce827d8ecf3dbeb2db02d52
 URL:		https://pypi.org/project/pytest-profiling/
-BuildRequires:	python-modules >= 1:2.7
-BuildRequires:	python-setuptools
-BuildRequires:	python-setuptools_git
+BuildRequires:	python3-modules >= 1:3.6
+BuildRequires:	python3-setuptools
 %if %{with tests}
-BuildRequires:	python-gprof2dot
-BuildRequires:	python-pytest
-BuildRequires:	python-pytest-virtualenv
-BuildRequires:	python-six
+BuildRequires:	python3-gprof2dot
+BuildRequires:	python3-pytest
+BuildRequires:	python3-pytest-virtualenv
+BuildRequires:	python3-six
 %endif
 BuildRequires:	rpm-pythonprov
 BuildRequires:	rpmbuild(macros) >= 1.714
-Requires:	python-modules >= 1:2.7
+Requires:	python3-modules >= 1:3.6
 BuildArch:	noarch
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -39,19 +38,19 @@ cieplnego.
 %setup -q -n pytest-profiling-%{version}
 
 %build
-%py_build
+%py3_build
 
 %if %{with tests}
+# tests/integration require network for virtualenv population
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
-%{__python} -m pytest tests/unit
+PYTEST_PLUGINS=pytest_profiling \
+%{__python3} -m pytest tests/unit
 %endif
 
 %install
 rm -rf $RPM_BUILD_ROOT
 
-%py_install
-
-%py_postclean
+%py3_install
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -59,5 +58,6 @@ rm -rf $RPM_BUILD_ROOT
 %files
 %defattr(644,root,root,755)
 %doc CHANGES.md LICENSE README.md
-%{py_sitescriptdir}/pytest_profiling.py[co]
-%{py_sitescriptdir}/pytest_profiling-%{version}-py*.egg-info
+%{py3_sitescriptdir}/pytest_profiling.py
+%{py3_sitescriptdir}/__pycache__/pytest_profiling.cpython-*.py[co]
+%{py3_sitescriptdir}/pytest_profiling-%{version}-py*.egg-info
